@@ -2,21 +2,350 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RuletApp</title>
-<meta name="application-name" content="RuletApp">
-<meta name="apple-mobile-web-app-title" content="RuletApp">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d6ecff">
-<link rel="icon" type="image/png" href="RuletApp.PNG">
-<link rel="shortcut icon" type="image/png" href="RuletApp.PNG">
-<link rel="apple-touch-icon" href="RuletApp.PNG">
-<link rel="manifest" href="RuletApp.webmanifest">
-<meta http-equiv="refresh" content="0; url=RuletApp.html">
-<script>location.replace('RuletApp.html' + location.search + location.hash);</script>
+<title>Sorteo de la rifa</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--text:#34506b;--muted:#7d93a8;--accent:#6cbcf0;--accent-dark:#3f9ad6;--card:#ffffffb3;--line:#bfe1f7;--off:#dbe9f5}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--text);
+    background:linear-gradient(160deg,#d6ecff,#e3f2ff 55%,#e2f8fb) fixed;
+    display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px 16px 48px}
+  svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  h1{width:min(92vw,420px);font-weight:900;font-size:1.5rem;display:flex;align-items:center;gap:8px}
+  h1 svg.i{width:26px;height:26px;color:var(--accent)}
+  .sub{width:min(92vw,420px);font-size:.8rem;color:var(--muted);font-weight:700;margin-top:-10px}
+  .hide{display:none!important}
+
+  .card{width:min(92vw,420px);background:var(--card);border:2px solid #fff;border-radius:24px;padding:16px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+  .card-h h2{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0}
+  .card-h h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .count{font-size:.78rem;color:var(--muted);font-weight:800;white-space:nowrap}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex-shrink:0}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#fff;font-weight:800;font-size:.8rem}
+  .chip i{width:10px;height:10px;border-radius:50%}
+  .chip b{font-weight:900}
+
+  /* Tambor */
+  .tabs{width:min(92vw,420px);display:flex;gap:4px;padding:4px;background:var(--card);border:2px solid #fff;border-radius:999px}
+  .tabs button{flex:1;padding:10px;border:none;border-radius:999px;background:transparent;cursor:pointer;
+    font:900 .95rem 'Nunito',sans-serif;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s}
+  .tabs button svg.i{width:18px;height:18px}
+  .tabs button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-dark)}
+  .tabs button:disabled{cursor:default}
+  .drum-wrap{position:relative;width:min(92vw,400px);height:220px;margin-top:6px}
+  .drum{position:absolute;inset:0;perspective:600px;overflow:hidden;border-radius:26px;border:3px solid #fff;
+    background:linear-gradient(180deg,#e4f1fc,#ffffff 50%,#e4f1fc);box-shadow:0 12px 26px #6aa8d855}
+  .items{position:absolute;left:0;right:0;top:50%;height:0;transform-style:preserve-3d;z-index:1}
+  .item{position:absolute;left:0;right:0;top:-33px;height:66px;display:flex;align-items:center;gap:14px;padding:0 30px 0 26px;
+    color:var(--text);backface-visibility:hidden}
+  .item .num{font:900 36px 'Nunito',sans-serif;min-width:70px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .item .name{flex:1;min-width:0;font:800 19px 'Nunito',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.rsv .name{color:var(--muted)}
+  .band{position:absolute;left:12px;right:12px;top:50%;height:66px;margin-top:-33px;z-index:3;pointer-events:none;
+    border-radius:16px;border:3px solid var(--accent);background:#ffffff40;box-shadow:0 0 0 5px #6cbcf033}
+  .shade{position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,#e4f1fcf2 0%,#e4f1fc00 32%,#e4f1fc00 68%,#e4f1fcf2 100%)}
+  .arrow{position:absolute;top:50%;margin-top:-10px;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;z-index:5}
+  .arrow.l{left:-4px;border-left:14px solid var(--accent-dark)}
+  .arrow.r{right:-4px;border-right:14px solid var(--accent-dark)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;
+    font:800 1rem 'Nunito',sans-serif;border-radius:999px;transition:transform .1s,box-shadow .1s}
+  .btn:active{transform:translateY(3px)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .spin{padding:14px 44px;background:var(--accent);color:#fff;box-shadow:0 6px 0 var(--accent-dark);letter-spacing:.06em;margin-top:4px}
+  .spin:active{box-shadow:0 3px 0 var(--accent-dark)}
+  .mini{padding:7px 14px;font-size:.8rem;background:var(--off);color:var(--text)}
+  .tool{width:100%;padding:11px;background:#fff;color:var(--text);border:2px solid var(--line);font-size:.9rem;margin-top:12px}
+  .msg{font-size:.78rem;color:var(--accent-dark);font-weight:700;min-height:1.1em;text-align:center}
+
+  .res{text-align:center}
+  .res small{font-weight:800;color:var(--muted);font-size:.8rem}
+  .res .big{font:900 4.5rem 'Nunito',sans-serif;color:var(--accent-dark);line-height:1.1;font-variant-numeric:tabular-nums}
+  .res .who{font-size:1.45rem;font-weight:900;margin:2px 0 6px;word-break:break-word}
+  .res .tagr{display:inline-block;font-size:.7rem;font-weight:900;background:#ffe3a8;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+  .res .hint{font-size:.8rem;color:var(--muted);font-weight:700}
+  .res.pop .big{animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+
+  /* Opciones */
+  .seg{display:flex;background:var(--off);border-radius:999px;padding:3px;gap:2px;margin-bottom:6px}
+  .seg.full{width:100%}
+  .seg.full button{flex:1;white-space:nowrap}
+  .seg button{border:none;background:transparent;font:800 .78rem 'Nunito',sans-serif;color:var(--muted);padding:7px 10px;border-radius:999px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--text);box-shadow:0 2px 4px #34506b22}
+  .seg button:disabled{cursor:default}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1.5px dashed var(--line)}
+  .opt-tx{flex:1}
+  .opt-tx b{display:block;font-size:.95rem}
+  .opt-tx span{font-size:.78rem;color:var(--muted)}
+  .opt-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+  .sw{position:relative;width:50px;height:30px;flex-shrink:0}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .sw i{position:absolute;inset:0;border-radius:999px;background:var(--off);transition:.25s;cursor:pointer}
+  .sw i::after{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #34506b33;transition:.25s}
+  .sw input:checked + i{background:var(--accent)}
+  .sw input:checked + i::after{transform:translateX(20px)}
+  .note{font-size:.72rem;color:var(--muted);font-weight:700;text-align:center;width:min(92vw,420px)}
+</style>
 </head>
-<body style="background:#d6ecff;font-family:sans-serif;color:#4a3b5c;text-align:center;padding-top:40vh">
-  <a href="RuletApp.html" style="color:#3f9ad6">Abrir RuletApp</a>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z"/><path d="M14 6v12" stroke-dasharray="2 3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a6 6 0 1 1 1.6-11.8A7 7 0 1 1 17.5 19z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-ticket-s" viewBox="0 0 24 24"><path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+</defs></svg>
+
+<h1><svg class="i"><use href="#i-ticket"/></svg>Sorteo de la rifa</h1>
+<p class="sub">Elige la rifa, gira el tambor y aparece el número con su comprador</p>
+
+<div class="tabs" id="rifaTabs"></div>
+
+<section class="card">
+  <div class="card-h">
+    <h2><i class="dot" id="connDot" style="background:var(--accent)"></i><span id="connTxt">Participantes</span></h2>
+    <span class="count" id="dataDate"></span>
+  </div>
+  <div class="chips">
+    <span class="chip"><i style="background:#6cbcf0"></i>Pagados <b id="cPag">0</b></span>
+    <span class="chip"><i style="background:#ffe3a8"></i>Reservados <b id="cRes">0</b></span>
+    <span class="chip"><i style="background:#dbe9f5"></i>Disponibles <b id="cDis">0</b></span>
+    <span class="chip"><i style="background:#c4e5fb"></i>En el sorteo <b id="cPool">0</b></span>
+  </div>
+</section>
+
+<div class="drum-wrap">
+  <div class="drum">
+    <div class="items" id="items"></div>
+    <div class="band"></div>
+    <div class="shade"></div>
+  </div>
+  <div class="arrow l"></div>
+  <div class="arrow r"></div>
+</div>
+
+<button class="btn spin" id="spinBtn">GIRAR</button>
+<div class="msg" id="msg"></div>
+
+<section class="card res hide" id="resCard">
+  <small>Número ganador</small>
+  <div class="big" id="resNum">–</div>
+  <div class="who" id="resName"></div>
+  <span class="tagr hide" id="resTag">Reservado</span>
+  <p class="hint" id="resHint"></p>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Sortear entre</h2></div>
+  <div class="seg full" id="poolSeg"></div>
+
+  <div class="opt">
+    <div class="opt-ic" style="background:#ffc9b3"><svg class="i"><use href="#i-minus-circle"/></svg></div>
+    <div class="opt-tx"><b>Quitar ganador del sorteo</b><span>Así no sale dos veces</span></div>
+    <label class="sw"><input type="checkbox" id="swRemove"><i></i></label>
+  </div>
+  <div class="opt">
+    <div class="opt-ic" style="background:#b8d8ff"><svg class="i"><use href="#i-sound"/></svg></div>
+    <div class="opt-tx"><b>Sonido</b><span>Tic al pasar cada número</span></div>
+    <label class="sw"><input type="checkbox" id="swSound"><i></i></label>
+  </div>
+  <div class="opt">
+    <div class="opt-ic" style="background:#d9c2ff"><svg class="i"><use href="#i-clock"/></svg></div>
+    <div class="opt-tx"><b>Duración del giro</b><span>Más largo, más suspenso</span></div>
+    <div class="seg" id="durSeg"></div>
+  </div>
+
+  <button class="btn tool" id="resetBtn"><svg class="i"><use href="#i-restore"/></svg>Reiniciar sorteo</button>
+</section>
+
+
+<script>
+const CONFIG={total:150,fecha:'02/12/2026',rifas:{1:'Rifa 1',2:'Rifa 2'}};
+/* Números con comprador: [número, nombre, estado] */
+const LISTA={"1":[[1,"Valeria Mansilla Bustamante","Pagado"],[2,"Valeria Mansilla Bustamante","Pagado"],[3,"Jaime Reyes","Pagado"],[4,"María Martinez","Pagado"],[5,"Emilia Castro","Pagado"],[6,"Humberto Luna","Pagado"],[7,"Ximena Llanquileo","Pagado"],[8,"Ximena Llanquileo","Pagado"],[9,"Jaime Reyes","Pagado"],[10,"Eliecer Mercado","Pagado"],[11,"Juan Torres","Pagado"],[12,"Humberto Luna","Pagado"],[13,"Pia Castro","Pagado"],[14,"María Martinez","Pagado"],[15,"Keisy Torres","Pagado"],[16,"Wlady Luna","Pagado"],[17,"Valeria Mansilla Bustamante","Pagado"],[18,"Humberto Luna","Pagado"],[19,"Yanira Luna","Pagado"],[20,"Leo Castro","Pagado"],[21,"Alex Astudillo","Pagado"],[22,"Humberto Luna","Pagado"],[23,"Camila Salinas","Pagado"],[24,"Alexander Avello","Pagado"],[25,"Maite Castro","Pagado"],[26,"Valeria Mansilla Bustamante","Pagado"],[27,"Humberto Luna","Pagado"],[28,"Pedro Chandia","Pagado"],[29,"Eliecer Mercado","Pagado"],[30,"Eliecer Mercado","Pagado"],[31,"Eliecer Mercado","Pagado"],[32,"Eliecer Mercado","Pagado"],[33,"Matias Alarcon","Pagado"],[34,"Valeria Mansilla Bustamante","Pagado"],[35,"Humberto Luna","Pagado"],[36,"Matias Alarcon","Pagado"],[37,"Matias Alarcon","Pagado"],[38,"Matias Alarcon","Pagado"],[39,"Matias Alarcon","Pagado"],[40,"Matias Alarcon","Pagado"],[41,"Matias Alarcon","Pagado"],[42,"Matias Alarcon","Pagado"],[43,"Matias Alarcon","Pagado"],[44,"Matias Alarcon","Pagado"],[45,"Matias Alarcon","Pagado"],[46,"Matias Alarcon","Pagado"],[47,"Matias Alarcon","Pagado"],[48,"Matias Alarcon","Pagado"],[49,"Matias Alarcon","Pagado"],[50,"Juan Torres","Pagado"],[51,"Vicente Pavez","Pagado"],[52,"Felipe Yáñez","Pagado"],[53,"Matias Alarcon","Pagado"],[54,"Andy Fica","Pagado"],[55,"Miguel Calderón Arancibia","Pagado"],[56,"Vicente Urra","Pagado"],[57,"Salvador Arancibia Guerra","Pagado"],[58,"Guillermina Contreras","Pagado"],[59,"Guillermina Contreras","Pagado"],[60,"José Castañeda","Pagado"],[61,"Felipe Yáñez","Pagado"],[62,"Miguel Calderón Arancibia","Pagado"],[63,"Matias Alarcon","Pagado"],[64,"Iann Seydewitz","Pagado"],[65,"David Sánchez","Pagado"],[66,"Salvador Arancibia Guerra","Pagado"],[67,"Maximiliano Urrutia","Pagado"],[68,"Iann Seydewitz","Pagado"],[69,"Ignacio Labra","Pagado"],[70,"Benjamín Rodrigurz","Pagado"],[71,"Claudio Pérez","Pagado"],[72,"Salvador Arancibia Guerra","Pagado"],[73,"Camila Saavedra","Pagado"],[74,"Iann Seydewitz","Pagado"],[75,"Iann Seydewitz","Pagado"],[76,"Ignacio Labra","Pagado"],[77,"Ignacio Labra","Pagado"],[78,"Ignacio Labra","Pagado"],[79,"Ignacio Labra","Pagado"],[80,"Ignacio Labra","Pagado"],[81,"Ignacio Labra","Pagado"],[82,"Ignacio Labra","Pagado"],[83,"Ignacio Labra","Pagado"],[84,"Ignacio Labra","Pagado"],[85,"Ignacio Labra","Pagado"],[86,"Ignacio Labra","Pagado"],[87,"Ignacio Labra","Pagado"],[88,"Gustavo Labra","Pagado"],[89,"Camila Saavedra","Pagado"],[90,"Ignacio Labra","Pagado"],[91,"Vicente Urra","Pagado"],[92,"Salvador Arancibia Guerra","Pagado"],[93,"Matias Alarcon","Pagado"],[94,"Miguel Calderón Arancibia","Pagado"],[95,"Ignacio Labra","Pagado"],[96,"Matias Alarcon","Pagado"],[97,"Iann Seydewitz","Pagado"],[98,"Miguel Calderón Arancibia","Pagado"],[99,"Adan Pinto","Pagado"],[100,"Claudio Pérez","Pagado"],[101,"Eliecer Mercado","Pagado"],[102,"Eliecer Mercado","Pagado"],[103,"Eliecer Mercado","Pagado"],[104,"Eliecer Mercado","Pagado"],[105,"Eliecer Mercado","Pagado"],[106,"Andrea Nuñez","Pagado"],[107,"Miguel Calderón Arancibia","Pagado"],[108,"Matias Alarcon","Pagado"],[109,"Matias Alarcon","Pagado"],[110,"José Castañeda","Pagado"],[111,"Salvador Arancibia Guerra","Pagado"],[112,"Gustavo Labra","Pagado"],[113,"Miguel Calderón Arancibia","Pagado"],[114,"Salvador Arancibia Guerra","Pagado"],[115,"Karen Luna","Pagado"],[116,"Matias Alarcon","Pagado"],[117,"Claudio Pérez","Pagado"],[118,"Matias Alarcon","Pagado"],[119,"Matias Alarcon","Pagado"],[120,"Kathy Avaria","Pagado"],[121,"Gustavo Labra","Pagado"],[122,"Matias Alarcon","Pagado"],[123,"Matias Alarcon","Pagado"],[124,"Gustavo Labra","Pagado"],[125,"Claudio Pérez","Pagado"],[126,"Matias Alarcon","Pagado"],[127,"Karen Luna","Pagado"],[128,"Miguel Calderón Arancibia","Pagado"],[129,"Matias Alarcon","Pagado"],[130,"Salvador Arancibia Guerra","Pagado"],[131,"Ignacio Labra Pino","Pagado"],[132,"Ignacio Labra Pino","Pagado"],[133,"Ignacio Labra Pino","Pagado"],[134,"Miguel Calderón Arancibia","Pagado"],[135,"Ignacio Labra Pino","Pagado"],[136,"Ignacio Labra Pino","Pagado"],[137,"Miguel Calderón Arancibia","Pagado"],[138,"Ignacio Labra Pino","Pagado"],[139,"Ignacio Labra Pino","Pagado"],[140,"Kathy Avaria","Pagado"],[141,"Salvador Arancibia Guerra","Pagado"],[142,"Ignacio Labra Pino","Pagado"],[143,"Salvador Arancibia Guerra","Pagado"],[144,"Gustavo Labra","Pagado"],[145,"Karen Luna","Pagado"],[146,"Ignacio Labra Pino","Pagado"],[147,"Emelina Aravena","Pagado"],[148,"Miguel Calderón Arancibia","Pagado"],[149,"Ignacio Labra Pino","Pagado"],[150,"Salvador Arancibia Guerra","Pagado"]],"2":[[5,"Sergio Paez","Pagado"],[15,"Sergio Paez","Pagado"],[36,"Sergio Paez","Pagado"],[41,"Sergio Paez","Pagado"],[43,"Sergio Paez","Pagado"],[52,"Sergio Paez","Pagado"],[53,"Sergio Paez","Pagado"],[54,"Sergio Paez","Pagado"],[55,"Sergio Paez","Pagado"],[56,"Sergio Paez","Pagado"],[58,"Alfonso Hermosilla","Pagado"],[61,"Gisella Valenzuela","Pagado"],[63,"Gisella Valenzuela","Pagado"],[64,"Gisella Valenzuela","Pagado"],[65,"Gisella Valenzuela","Pagado"],[66,"Gisella Valenzuela","Pagado"],[73,"Valeria Muñoz","Pagado"],[81,"Andrés Muñoz","Pagado"],[83,"Andrés Muñoz","Pagado"],[85,"Andrés Muñoz","Pagado"],[86,"Andrés Muñoz","Pagado"],[87,"Andrés Muñoz","Pagado"],[88,"Andrés Muñoz","Pagado"],[96,"Andrés Muñoz","Pagado"],[97,"Andrés Muñoz","Pagado"],[26,"Paulina Arriagada","Pagado"],[68,"Diego Palominos","Pagado"],[72,"Carlos Lagos","Pagado"],[76,"Diego Palominos","Pagado"],[94,"Carlos Lagos","Pagado"],[99,"Juan Pablo Muñoz","Pagado"],[101,"Lidia Rivera","Pagado"],[102,"Benjamín Mena","Pagado"],[104,"Paulina Arriagada","Pagado"],[107,"Camilo Mena","Pagado"],[108,"Carlos Lagos","Pagado"],[111,"Felipe Loyola","Pagado"],[112,"Carlos Lagos","Pagado"],[113,"Sergio Mena","Pagado"],[114,"Sergio Mena","Pagado"],[116,"Sergio Mena","Pagado"],[119,"Alexis Venegas","Pagado"],[121,"Diego Palominos","Pagado"],[122,"Diego Palominos","Pagado"],[123,"Alexis Venegas","Pagado"],[124,"Alexis Venegas","Pagado"],[127,"Alexis Venegas","Pagado"],[129,"Alexis Venegas","Pagado"],[132,"Lidia Rivera","Pagado"],[133,"Juan Pablo Muñoz","Pagado"],[134,"Lidia Rivera","Pagado"],[137,"Carlos Lagos","Pagado"],[141,"Camilo Mena","Pagado"],[143,"Benjamín Mena","Pagado"],[144,"Felipe Loyola","Pagado"],[3,"Gisela Quiroz","Pagado"],[6,"Gisela Quiroz","Pagado"],[12,"Gisela Quiroz","Pagado"],[14,"Marcia","Pagado"],[18,"Mauricio Quiróz","Reservado"],[21,"Emelina Aravena","Pagado"],[22,"Ceci","Pagado"],[27,"Emelina Aravena","Pagado"],[30,"Kathy Avaria","Pagado"],[33,"Ceci","Pagado"],[40,"Mauricio Quiróz","Reservado"],[44,"Gisela Quiroz","Pagado"],[45,"Mauricio Quiróz","Reservado"],[48,"Emelina Aravena","Pagado"],[50,"Judith Reyes","Reservado"],[51,"Mauricio Quiróz","Reservado"],[57,"Vivi","Pagado"],[59,"Vivi","Pagado"],[60,"Kathy Avaria","Pagado"],[75,"Mauricio Quiróz","Reservado"],[79,"Emelina Aravena","Pagado"],[80,"Mauricio Quiróz","Reservado"],[82,"Gisela Quiroz","Pagado"],[90,"Kathy Avaria","Pagado"],[95,"Ceci Flores","Pagado"],[105,"Ceci Flores","Pagado"],[106,"Mauricio Quiróz","Reservado"],[109,"Mauricio Quiróz","Reservado"],[110,"Ceci Flores","Pagado"],[115,"Ceci Flores","Pagado"],[117,"Mauricio Quiróz","Reservado"],[118,"Mauricio Quiróz","Reservado"],[120,"Ceci Flores","Pagado"],[125,"Ceci Flores","Pagado"],[130,"Ceci Flores","Pagado"],[135,"Ceci Flores","Pagado"],[140,"Ceci Flores","Pagado"],[145,"Ceci Flores","Pagado"],[69,"Rolando Fuenzalida","Pagado"],[2,"Matias Alarcon","Pagado"],[37,"Matias Alarcon","Pagado"],[4,"María Martinez","Pagado"],[7,"Camila Reyes","Pagado"],[11,"Kritshna Cabezas Riffo","Pagado"],[16,"Camila Aravena","Pagado"],[19,"Jaime Reyes","Pagado"],[24,"Camila Aravena","Pagado"],[29,"Marcos Borquez","Reservado"],[32,"Valeria Reyes","Pagado"],[34,"Marcos Borquez","Reservado"],[35,"Marcos Borquez","Reservado"],[38,"Marcos Borquez","Reservado"],[39,"Marcos Borquez","Reservado"],[46,"Nicolás Vera","Pagado"],[47,"Nicolás Vera","Pagado"],[70,"Kritshna Cabezas Riffo","Pagado"],[131,"Valeria Reyes","Pagado"],[138,"Alonso Diaz","Pagado"],[139,"Valeria Reyes","Pagado"],[146,"Oscar Reyes","Reservado"],[147,"Juan Madariaga","Pagado"],[148,"Diego Bellido","Pagado"],[149,"Oscar Reyes","Reservado"],[62,"Graciela Cisternas","Pagado"],[67,"Paola Urra","Pagado"],[71,"Héctor Cisternas","Pagado"],[74,"Paola Urra","Pagado"],[78,"Graciela Cisternas","Pagado"],[89,"Graciela Cisternas","Pagado"],[91,"Héctor Cisternas","Pagado"],[92,"Paola Urra","Pagado"],[93,"Paola Urra","Pagado"],[103,"Emilia Urra","Pagado"],[128,"Graciela Cisternas","Pagado"],[136,"Graciela Cisternas","Pagado"],[1,"Wladimir Luna","Pagado"],[8,"Cristobal Castro","Pagado"],[9,"Elizabeth Castro","Pagado"],[10,"Matias Briones","Pagado"],[13,"Cristobal Castro","Pagado"],[17,"Wladimir Luna","Pagado"],[20,"Elizabeth Castro","Pagado"],[23,"Elizabeth Castro","Pagado"],[25,"Yanira Luna","Pagado"],[28,"Matias Briones","Pagado"],[31,"Cristobal Castro","Pagado"],[42,"Camila Salinas","Pagado"],[49,"Alexander Luna","Pagado"],[77,"Keisy Torres","Pagado"],[84,"Wladimir Luna","Pagado"],[98,"Yanira Luna","Pagado"],[100,"Wladimir Luna","Pagado"],[126,"Yanira Luna","Pagado"],[142,"Yanira Luna","Pagado"],[150,"Wladimir Luna","Pagado"]]};
+const STEP=30,RAD=128,HALF=7;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('rifa-sorteo',JSON.stringify(S));}catch(e){}};
+let S={rifa:'1',pool:'pagado',remove:true,sound:true,dur:5500};
+try{Object.assign(S,JSON.parse(localStorage.getItem('rifa-sorteo')||'{}'));}catch(e){}
+if(!CONFIG.rifas[S.rifa])S.rifa='1';
+
+const data={};                                // participantes por rifa
+const removed={1:new Set(),2:new Set()};      // ganadores quitados por rifa
+let pool=[], pos=0, spinning=false, lastBase=0, AC=null, msgT=null;
+
+/* ---------- Tambor: 15 posiciones sobre un cilindro ---------- */
+const items=$('items'), slots=[];
+for(let j=-HALF;j<=HALF;j++){
+  const el=document.createElement('div');el.className='item';
+  el.style.transformOrigin=`50% 50% -${RAD}px`;
+  const num=document.createElement('span');num.className='num';
+  const name=document.createElement('span');name.className='name';
+  el.append(num,name);items.appendChild(el);
+  slots.push({j,el,num,name,key:null});
+}
+function render(){
+  const N=pool.length,base=Math.floor(pos);
+  for(const s of slots){
+    if(!N){s.el.style.display='none';continue;}
+    const k=base+s.j,a=(k-pos)*STEP;
+    const e=pool[((k%N)+N)%N];
+    if(s.key!==e){s.key=e;s.num.textContent=e.n;s.name.textContent=e.nombre||'—';s.el.classList.toggle('rsv',e.estado==='Reservado');}
+    if(Math.abs(a)>84){s.el.style.display='none';continue;}
+    s.el.style.display='flex';
+    s.el.style.transform=`rotateX(${(-a).toFixed(2)}deg)`;
+    s.el.style.opacity=Math.max(0,Math.cos(a*Math.PI/180)).toFixed(3);
+  }
+}
+
+/* ---------- Sonido ---------- */
+function ensureAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function tick(){
+  if(!S.sound||!AC)return;
+  try{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=880;
+    g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.05);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.06);}catch(e){}
+}
+
+/* ---------- Giro ---------- */
+function spin(){
+  if(spinning)return;
+  rebuildPool();                                           // aplica los ganadores anteriores que se quitan
+  if(!pool.length)return;
+  ensureAudio();
+  const N=pool.length,w=Math.floor(Math.random()*N);       // ganador elegido al azar
+  const start=pos,r0=Math.round(start);
+  const d=(((w-r0)%N)+N)%N;                                // pasos hasta llegar al ganador
+  const want=Math.round(S.dur/1000*10);                    // cuántos nombres pasan según la duración
+  let m=Math.round((want-d)/N); if(m<0)m=0;
+  let T=r0+d+m*N; if(T-r0<8)T+=N;
+  setBusy(true);
+  lastBase=Math.floor(start);
+  const t0=performance.now(),dur=S.dur;
+  (function f(now){
+    const p=Math.min((now-t0)/dur,1),e=1-Math.pow(1-p,4);
+    pos=start+(T-start)*e;
+    const b=Math.floor(pos);
+    if(b!==lastBase){lastBase=b;tick();}
+    render();
+    if(p<1)return requestAnimationFrame(f);
+    pos=T;render();finish(w);
+  })(t0);
+}
+function finish(w){
+  const e=pool[w];
+  $('resNum').textContent=e.n;
+  $('resName').textContent=e.nombre||'Sin nombre registrado';
+  $('resTag').classList.toggle('hide',e.estado!=='Reservado');
+  const card=$('resCard');card.classList.remove('hide','pop');void card.offsetWidth;card.classList.add('pop');
+  $('resHint').textContent=S.remove?`Sale del sorteo de la Rifa ${S.rifa}.`:`Sigue participando en la Rifa ${S.rifa}.`;
+  if(S.remove)removed[S.rifa].add(e.n);                    // se quita al empezar el próximo giro
+  setBusy(false);updateCounts();render();
+}
+function setBusy(b){
+  spinning=b;
+  $('spinBtn').disabled=b||!pool.length;
+  document.querySelectorAll('#rifaTabs button').forEach(x=>x.disabled=b);
+}
+
+/* ---------- Números que participan ---------- */
+function poolList(){
+  const d=data[S.rifa];if(!d)return [];
+  const out=[];
+  for(let n=1;n<=CONFIG.total;n++){
+    if(removed[S.rifa].has(n))continue;
+    const e=d.get(n);
+    const st=e&&e.estado;
+    if(S.pool==='todos')out.push(e||{n,nombre:'',estado:'Disponible'});
+    else if(st==='Pagado'||(S.pool==='mixto'&&st==='Reservado'))out.push(e);
+  }
+  return out;
+}
+function rebuildPool(){
+  pool=poolList();
+  $('spinBtn').disabled=spinning||!pool.length;
+  flash(data[S.rifa]&&!pool.length?'No quedan números en el sorteo':'');
+  updateCounts();
+}
+function updateCounts(){
+  let p=0,r=0;(data[S.rifa]||new Map()).forEach(e=>e.estado==='Pagado'?p++:r++);
+  $('cPag').textContent=p;$('cRes').textContent=r;
+  $('cDis').textContent=CONFIG.total-p-r;
+  $('cPool').textContent=poolList().length;
+}
+
+/* ---------- Datos ---------- */
+function loadData(){
+  Object.keys(CONFIG.rifas).forEach(r=>{
+    const m=new Map();
+    (LISTA[r]||[]).forEach(([n,nombre,estado])=>m.set(n,{n,nombre,estado}));
+    data[r]=m;
+  });
+}
+
+/* ---------- Controles ---------- */
+function flash(t){
+  const e=$('msg');e.textContent=t;clearTimeout(msgT);
+  if(t&&t!=='No quedan números en el sorteo')msgT=setTimeout(()=>e.textContent='',2400);
+}
+function buildSeg(id,options,key,after){
+  const box=$(id);box.innerHTML='';
+  options.forEach(([v,label])=>{
+    const b=document.createElement('button');b.textContent=label;
+    if(S[key]===v)b.classList.add('on');
+    b.onclick=()=>{
+      if(spinning)return;
+      S[key]=v;save();buildSeg(id,options,key,after);
+      if(after)after();
+    };
+    box.appendChild(b);
+  });
+}
+function buildTabs(){
+  const box=$('rifaTabs');box.innerHTML='';
+  Object.keys(CONFIG.rifas).forEach(r=>{
+    const b=document.createElement('button');
+    b.innerHTML='<svg class="i"><use href="#i-ticket-s"/></svg>';
+    b.append(`Rifa ${r}`);
+    if(S.rifa===r)b.classList.add('on');
+    b.onclick=()=>selectRifa(r);
+    box.appendChild(b);
+  });
+}
+function selectRifa(r){
+  if(spinning||S.rifa===r)return;
+  S.rifa=r;save();buildTabs();
+  $('resCard').classList.add('hide');
+  pos=0;rebuildPool();render();
+}
+function bindSwitch(id,key){
+  const cb=$(id);cb.checked=!!S[key];
+  cb.onchange=()=>{S[key]=cb.checked;save();};
+}
+
+buildTabs();
+buildSeg('poolSeg',[['pagado','Pagados'],['mixto','Pagados y reservados'],['todos','Todos']],'pool',rebuildPool);
+buildSeg('durSeg',[[3000,'Corto'],[5500,'Normal'],[9000,'Largo']],'dur');
+bindSwitch('swRemove','remove');
+bindSwitch('swSound','sound');
+$('spinBtn').onclick=spin;
+$('resetBtn').onclick=()=>{
+  if(spinning)return;
+  removed[S.rifa].clear();$('resCard').classList.add('hide');
+  rebuildPool();render();flash('Sorteo reiniciado');
+};
+$('dataDate').textContent='Datos al '+CONFIG.fecha;
+loadData();rebuildPool();render();
+</script>
 </body>
 </html>
